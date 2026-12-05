@@ -97,7 +97,7 @@
 
   // Google Apps Script endpoint (fast delivery straight from Tama's Gmail).
   // When empty, the form posts to FormSubmit as a fallback.
-  var SCRIPT_URL = '';
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzFFDWG28T9-B6FVsX6gHrnFBXfmKZQx4QY09RbNoak8YEUlwGmXFmM1Q4yQGKG8Afj/exec';
   var loadedAt = Date.now();
 
   function toBase64(file) {
