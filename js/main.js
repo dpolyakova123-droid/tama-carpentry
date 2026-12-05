@@ -95,8 +95,44 @@
     });
   });
 
+  // Google Apps Script endpoint (fast delivery straight from Tama's Gmail).
+  // When empty, the form posts to FormSubmit as a fallback.
+  var SCRIPT_URL = '';
+  var loadedAt = Date.now();
+
+  function toBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(',')[1]); };
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
   form.addEventListener('submit', function (e) {
     var total = processed.reduce(function (s, f) { return s + f.size; }, 0);
-    if (total > MAX_TOTAL) { e.preventDefault(); errorEl.textContent = 'Photos are too large in total (max 10 MB). Please choose fewer photos.'; }
+    if (total > MAX_TOTAL) { e.preventDefault(); errorEl.textContent = 'Photos are too large in total (max 10 MB). Please choose fewer photos.'; return; }
+    if (!SCRIPT_URL) return; // FormSubmit fallback
+    e.preventDefault();
+    if (Date.now() - loadedAt < 3000) return; // too fast: a bot
+    var btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'Sending…'; errorEl.textContent = '';
+    var data = {};
+    ['name', 'phone', 'email', 'address', 'type_of_work', 'scope', '_honey'].forEach(function (k) {
+      var el = form.querySelector('[name="' + k + '"]'); data[k] = el ? el.value : '';
+    });
+    Promise.all(processed.map(function (f) {
+      return toBase64(f).then(function (b64) { return { name: f.name, type: f.type, data: b64 }; });
+    })).then(function (files) {
+      data.files = files;
+      return fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data) });
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.ok) throw new Error(res.error || 'failed');
+      box.innerHTML = '<div class="sent"><h3>Thank you!</h3><p>Your request has been sent. Tama will get back to you soon. A copy is on its way to your email.</p></div>';
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'Send request';
+      errorEl.innerHTML = 'Sorry, something went wrong. Please call or text <a href="tel:+61404744222">0404 744 222</a> or email <a href="mailto:tamaccinfo@gmail.com">tamaccinfo@gmail.com</a>.';
+    });
   });
 })();
