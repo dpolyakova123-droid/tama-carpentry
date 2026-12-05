@@ -166,7 +166,7 @@ footer a{color:#F3EEE7}
   .form-box{padding:20px}
   form{grid-template-columns:1fr}
   footer{padding-bottom:104px}
-  .mbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(27,27,27,.08);transform:translateY(110%);transition:transform .35s ease}
+  .mbar{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(27,27,27,.08);transform:translateY(110%);transition:transform .35s ease}
   .mbar.show{transform:none}
   .mbar a{text-align:center;text-decoration:none;font-weight:600;font-size:15px;padding:13px 0;border-radius:6px}
   .mbar .call{border:1.5px solid var(--ink);color:var(--ink)}
